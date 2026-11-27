@@ -508,6 +508,23 @@ Autoinicio" switch in `com.byd.appstartmanagement` goes back to ON and nothing s
 a reboot. Toggle it off, then verify with `am force-stop` + `logcat | grep -E
 "ssc_skip.*<pkg>|Start proc.*<pkg>"` before switching the car off.
 
+### Uninstall and leave the head unit clean
+
+```bash
+# watchdog first, or it relaunches the app while it is being removed.
+# never `pkill -f shark_wd.sh`: the pattern matches the shell running it and kills itself
+adb shell 'kill -9 $(cat /data/local/tmp/shark_wd.pid) 2>/dev/null'
+adb shell 'rm -f /data/local/tmp/shark_wd.sh /data/local/tmp/shark_wd.pid   /data/local/tmp/shark_auto /data/local/tmp/shark.log; rm -rf /data/local/tmp/shark_wd.lock'
+adb uninstall com.xdja.clusterdemo      # takes the internal data and /sdcard/Android/data/<pkg>
+adb shell 'pm list packages | grep clusterdemo'          # empty
+adb shell 'ps -A -o ARGS | grep -E "clusterdemo|shark"'  # only that grep
+```
+
+The panel goes back to BYD on its own: the window dies with the process and the container keeps
+drawing its own layout. Nothing else to revert — the notification listener and the row in the
+app-start blocklist disappear with the package. The workstation's ADB key stays authorised;
+revoke it in Developer options if remote access has to be cut.
+
 ## 9. Diagnostics: symptom → cause
 
 ```bash
